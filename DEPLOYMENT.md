@@ -1,13 +1,14 @@
 # Fairview tryouts deployment
 
 The prepared deployment lives at `/opt/sarpedon` on `ubuntu@ampere-free`.
-The stack builds natively on ARM64 and publishes no host ports. MongoDB uses
+The stack pulls the published ARM64 image and publishes no host ports. MongoDB uses
 an internal Docker network and persists its data in the `mongo-data` volume.
 
 ## Finish setup
 
 1. Edit `/opt/sarpedon/.env` and set `TUNNEL_TOKEN` to your dedicated,
-   remotely managed Cloudflare Tunnel token.
+   remotely managed Cloudflare Tunnel token. Set `SARPEDON_IMAGE_TAG` to the
+   published release tag in the club’s GitHub Container Registry.
 2. Configure the tunnel's published application as
    `scoring.knightscyber.org` → `http://sarpedon:4013`.
 3. Replace `Windows-Tryout-PLACEHOLDER` and `Linux-Tryout-PLACEHOLDER` in
@@ -17,16 +18,11 @@ an internal Docker network and persists its data in the `mongo-data` volume.
    ```bash
    cd /opt/sarpedon
    chmod 600 .env sarpedon.conf
-   docker compose build
+   docker compose pull
    docker compose up -d
    docker compose ps
    docker compose logs --tail=100 sarpedon cloudflared
    ```
-
-Compose rejects an empty tunnel token. To validate or build before adding it,
-use `TUNNEL_TOKEN=validation-only docker compose config --quiet` or
-`TUNNEL_TOKEN=validation-only docker compose build sarpedon`; this value is
-only for validation/builds, never for starting the tunnel.
 
 The shared scoring password and a separate generated `admin` login password
 are in `sarpedon.conf`. This file and `.env` are excluded from Git and the

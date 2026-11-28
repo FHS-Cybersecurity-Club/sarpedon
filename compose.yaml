@@ -2,7 +2,7 @@ name: sarpedon
 
 services:
   mongo:
-    image: docker.io/library/mongo@sha256:b9924c330a8bbc5800fe9c69f04a84e221eca7b28fd049a0354147d9908fa142
+    image: docker.io/library/mongo:8.0.34
     environment:
       GLIBC_TUNABLES: glibc.pthread.rseq=1
     restart: unless-stopped
@@ -18,7 +18,7 @@ services:
       start_period: 10s
 
   sarpedon:
-    image: ghcr.io/fhs-cybersecurity-club/sarpedon@sha256:cff3a16d7d24c535943d434153eb6e060c568deb912a9f7f20d7b93b601f76f9
+    image: ghcr.io/fhs-cybersecurity-club/sarpedon:${SARPEDON_IMAGE_TAG:?Set SARPEDON_IMAGE_TAG to the published release tag}
     restart: unless-stopped
     depends_on:
       mongo:
@@ -38,7 +38,7 @@ services:
       - edge
 
   cloudflared:
-    image: docker.io/cloudflare/cloudflared@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba
+    image: docker.io/cloudflare/cloudflared:2026.10.7
     restart: unless-stopped
     depends_on:
       sarpedon:
@@ -50,7 +50,7 @@ services:
       - edge
 
   authentik-proxy:
-    image: ghcr.io/goauthentik/proxy@sha256:70bd1eb19dfb0d15efa12f2d3377a7dd2655a2aca06ffb8e221199ae323a6e57
+    image: ghcr.io/goauthentik/proxy:2026.8.4
     container_name: ak-outpost-sarpedon
     restart: unless-stopped
     depends_on:
